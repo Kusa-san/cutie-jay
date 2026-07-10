@@ -3,15 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cutie Jay Baker | Recipe Gallery</title>
+    <title>Cutie Jay Backer | Recipe Gallery</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-color: #fdfaf6; --card-bg: #ffffff; --primary: #8d5524;
             --secondary: #606c38; --text-main: #2d2d2d; --shadow: 0 4px 12px rgba(0,0,0,0.08);
         }
-        body { font-family: system-ui, sans-serif; background: var(--bg-color); color: var(--text-main); margin: 0; padding: 20px; }
+        body { font-family: 'Cairo', system-ui, sans-serif; background: var(--bg-color); color: var(--text-main); margin: 0; padding: 20px; }
         header { text-align: center; padding: 40px 0 20px; }
+
+        /* Lets each piece of text render in its own natural direction
+           (Arabic right-to-left, English left-to-right) regardless of
+           what language the rest of the page is in. */
+        .bidi-auto { unicode-bidi: plain-text; }
 
         .search-container { max-width: 600px; margin: 0 auto 40px; position: relative; }
         #search-input {
@@ -43,12 +51,12 @@
 <body>
 
 <header>
-    <h1>Cutie Jay Baker</h1>
-    <p>Search through my recipes ❤️❤️❤️ (●'◡'●)</p>
+    <h1>Cutie Jay's Table</h1>
+    <p>Search through my recipes ❤️ (●'◡'●)</p>
 </header>
 
 <div class="search-container">
-    <input type="text" id="search-input" placeholder="🔍 Search for a recipe title (e.g. Lemon Cake)..." oninput="filterRecipes()">
+    <input type="text" id="search-input" dir="auto" class="bidi-auto" placeholder="🔍 Search for a recipe title (e.g. Lemon Cake)..." oninput="filterRecipes()">
 </div>
 
 <div id="admin-section">
@@ -57,10 +65,10 @@
         <button class="btn btn-s" style="flex:none; padding:6px 12px;" onclick="handleLogout()">Log out</button>
     </div>
     <input type="hidden" id="editing-id">
-    <input type="text" id="rec-title" placeholder="Recipe Title">
-    <input type="text" id="rec-cat" placeholder="Category">
+    <input type="text" id="rec-title" dir="auto" class="bidi-auto" placeholder="Recipe Title">
+    <input type="text" id="rec-cat" dir="auto" class="bidi-auto" placeholder="Category">
     <input type="text" id="rec-img" placeholder="Image URL">
-    <textarea id="rec-desc" placeholder="Description" rows="4"></textarea>
+    <textarea id="rec-desc" dir="auto" class="bidi-auto" placeholder="Description" rows="4"></textarea>
     <button class="btn btn-p" onclick="handleSave()">Publish</button>
     <button class="btn btn-s" onclick="resetForm()" style="margin-top:10px">Cancel</button>
 </div>
@@ -124,9 +132,9 @@
             <div class="card">
                 <img src="${escapeHtml(r.image_url)}" alt="${escapeHtml(r.title)}" loading="lazy">
                 <div class="card-body">
-                    <small style="color:var(--secondary)">${escapeHtml(r.category)}</small>
-                    <h3>${escapeHtml(r.title)}</h3>
-                    <p>${escapeHtml(r.description)}</p>
+                    <small dir="auto" class="bidi-auto" style="color:var(--secondary)">${escapeHtml(r.category)}</small>
+                    <h3 dir="auto" class="bidi-auto">${escapeHtml(r.title)}</h3>
+                    <p dir="auto" class="bidi-auto">${escapeHtml(r.description)}</p>
                 </div>
                 ${currentUser ? `
                 <div class="admin-actions">
