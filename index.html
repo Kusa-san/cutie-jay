@@ -8,7 +8,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-    <!-- إضافة مكتبة الأيقونات FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
@@ -19,7 +18,6 @@
         body { font-family: 'Cairo', system-ui, sans-serif; background: var(--bg-color); color: var(--text-main); margin: 0; padding: 20px; padding-bottom: 80px; }
         header { text-align: center; padding: 40px 0 20px; position: relative; }
 
-        /* تعديل حاوية البحث لتكون ثابتة عند التمرير */
         .search-container { 
             max-width: 600px; 
             margin: 0 auto 40px; 
@@ -49,10 +47,10 @@
             line-height: 1.6;
         }
 
-        .card-actions { padding: 15px; display: flex; gap: 8px; border-top: 1px solid #eee; }
+        .card-actions { padding: 15px; display: flex; gap: 8px; border-top: 1px solid #eee; flex-wrap: wrap; }
         .admin-actions { padding: 0 15px 15px; display: flex; gap: 8px; }
 
-        .btn { flex: 1; padding: 10px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.8rem; text-align: center; text-decoration: none; color: inherit; font-family: 'Cairo', sans-serif; }
+        .btn { flex: 1; min-width: 80px; padding: 10px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.8rem; text-align: center; text-decoration: none; color: inherit; font-family: 'Cairo', sans-serif; }
         .btn-p { background: var(--secondary); color: white; }
         .btn-s { background: #eee; color: #333; }
         .btn-danger { background: #f4d6d6; color: #a33; }
@@ -71,7 +69,7 @@
             transform: translateX(-50%);
             display: flex;
             gap: 15px;
-            z-index: 1000;
+            z-index: 998;
             background: rgba(255, 255, 255, 0.95);
             padding: 10px 20px;
             border-radius: 30px;
@@ -98,9 +96,35 @@
         .wa-icon { background: #25D366; }
         .ig-icon { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%); }
 
+        /* تنسيقات إشعار النسخ (Toast) */
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: var(--secondary);
+            color: #fff;
+            text-align: center;
+            border-radius: 30px;
+            padding: 12px 20px;
+            position: fixed;
+            z-index: 1001;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            font-size: 1rem;
+            opacity: 0;
+            transition: opacity 0.3s, bottom 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+            bottom: 90px; /* لضمان ظهوره فوق أيقونات التواصل */
+        }
+
         @media (max-width: 600px) {
             .social-footer { padding: 8px 15px; gap: 10px; }
             .social-icon { width: 40px; height: 40px; font-size: 1.2rem; }
+            .btn { font-size: 0.75rem; padding: 8px; }
         }
     </style>
 </head>
@@ -147,6 +171,9 @@
         <i class="fab fa-instagram"></i>
     </a>
 </div>
+
+<!-- عنصر الإشعار (Toast) -->
+<div id="toast">تم نسخ الوصفة بنجاح! ✅</div>
 
 <script>
     const SB_URL = "https://nvpjvpkieebweenazswc.supabase.co";
@@ -200,6 +227,7 @@
                     <button class="btn btn-danger" onclick="deleteRecipe('${r.id}')">حذف</button>
                 </div>` : ''}
                 <div class="card-actions">
+                    <button class="btn btn-s" onclick="copyRecipe('${r.id}')">📋 نسخ</button>
                     <button class="btn btn-p" onclick="downloadImage('${r.image_url}', '${escapeHtml(r.title)}')">📥 تحميل</button>
                     <button class="btn btn-s" onclick="shareRecipe('${r.id}')">🔗 مشاركة</button>
                 </div>
@@ -213,6 +241,23 @@
             (recipe.title || '').toLowerCase().includes(searchTerm)
         );
         displayRecipes(filtered);
+    }
+
+    // دالة نسخ الوصفة
+    async function copyRecipe(id) {
+        const r = allRecipes.find(item => item.id == id);
+        if (!r) return;
+        
+        const textToCopy = `${r.title}\n\nالمقادير وطريقة التحضير:\n${r.description}`;
+        
+        try {
+            await navigator.clipboard.writeText(textToCopy);
+            const toast = document.getElementById("toast");
+            toast.className = "show";
+            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+        } catch (e) {
+            alert("تعذر نسخ الوصفة، يرجى المحاولة مرة أخرى.");
+        }
     }
 
     async function downloadImage(url, filenameHint) {
