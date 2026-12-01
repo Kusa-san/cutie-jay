@@ -2,7 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#fdfaf6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#161311" media="(prefers-color-scheme: dark)">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <title>مطبخ جواهر | معرض الوصفات</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -80,22 +85,42 @@
 
         html {
             scroll-behavior: smooth;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+            color-scheme: light;
+        }
+
+        html[data-theme="dark"] {
+            color-scheme: dark;
         }
 
         body {
-            font-family: 'Cairo', system-ui, sans-serif;
-            background: var(--bg-gradient);
-            background-size: 160% 160%;
-            background-attachment: fixed;
-            animation: bgShift 24s ease-in-out infinite;
+            font-family: 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
             color: var(--text-main);
             margin: 0;
-            padding: 0 0 115px 0;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: 0 0 calc(115px + env(safe-area-inset-bottom, 0px)) 0;
             line-height: 1.65;
             -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            -webkit-tap-highlight-color: transparent;
             transition: background-color 0.35s ease, color 0.35s ease;
             position: relative;
             overflow-x: hidden;
+        }
+
+        /* Fixed animated gradient layer (avoids iOS/Android background-attachment: fixed bug) */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background: var(--bg-gradient);
+            background-size: 160% 160%;
+            animation: bgShift 24s ease-in-out infinite;
+            pointer-events: none;
         }
 
         /* Ambient iOS-style animated liquid glass background */
@@ -211,7 +236,10 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            body, .orb {
+            html {
+                scroll-behavior: auto;
+            }
+            body::before, .orb {
                 animation: none !important;
             }
         }
@@ -232,11 +260,14 @@
         .nav-inner {
             max-width: 1140px;
             margin: 0 auto;
-            padding: 13px 24px;
+            padding-top: calc(12px + env(safe-area-inset-top, 0px));
+            padding-bottom: 12px;
+            padding-inline-start: max(24px, env(safe-area-inset-left, 0px));
+            padding-inline-end: max(24px, env(safe-area-inset-right, 0px));
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 16px;
+            gap: 12px;
         }
 
         .brand {
@@ -408,11 +439,12 @@
 
         #search-input {
             width: 100%;
+            min-width: 0;
             border: none;
             outline: none;
             background: transparent;
             font-family: 'Cairo', sans-serif;
-            font-size: 1rem;
+            font-size: 16px;
             color: var(--text-main);
             padding: 10px 0;
             margin: 0;
@@ -592,6 +624,7 @@
             padding: 0 24px;
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            align-items: start;
             gap: 28px;
         }
 
@@ -676,6 +709,8 @@
         .recipe-desc-wrap {
             position: relative;
             margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
         }
 
         .recipe-desc {
@@ -684,36 +719,39 @@
             margin: 0;
             color: var(--text-muted);
             font-size: 0.94rem;
-            line-height: 1.75;
+            line-height: 1.78;
         }
 
         .recipe-desc-wrap.collapsed .recipe-desc {
-            max-height: 7.2em;
+            max-height: 7.1em;
             overflow: hidden;
+            -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
         }
 
-        .recipe-desc-wrap.collapsed::after {
-            content: "";
-            position: absolute;
-            bottom: 0;
-            inset-inline: 0;
-            height: 2.8em;
-            background: linear-gradient(to bottom, transparent, var(--fade-end));
-            pointer-events: none;
+        .card.is-expanded {
+            background: var(--glass-bg-strong);
+            border-color: rgba(141, 85, 36, 0.34);
+            box-shadow: var(--glass-inner-highlight), 0 18px 42px rgba(45, 35, 20, 0.14);
+        }
+
+        [data-theme="dark"] .card.is-expanded {
+            border-color: rgba(211, 146, 87, 0.32);
+            box-shadow: var(--glass-inner-highlight), 0 20px 46px rgba(0, 0, 0, 0.5);
         }
 
         .toggle-recipe-btn {
             align-self: flex-start;
-            margin-top: 10px;
+            margin-top: 12px;
             background: var(--glass-bg-subtle);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid var(--glass-border);
             border-radius: 999px;
-            padding: 5px 14px;
+            padding: 6px 15px;
             color: var(--primary);
             font-family: 'Cairo', sans-serif;
-            font-size: 0.84rem;
+            font-size: 0.83rem;
             font-weight: 700;
             cursor: pointer;
             display: inline-flex;
@@ -851,7 +889,7 @@
         /* Floating iOS Glass Dock (Social Bar) */
         .social-footer {
             position: fixed;
-            bottom: 20px;
+            bottom: calc(16px + env(safe-area-inset-bottom, 0px));
             left: 50%;
             transform: translateX(-50%);
             display: flex;
@@ -916,17 +954,130 @@
         #toast.show {
             visibility: visible;
             opacity: 1;
-            bottom: 88px;
+            bottom: calc(84px + env(safe-area-inset-bottom, 0px));
         }
 
+        /* Touch optimization & hover isolation (prevents sticky hover states on iOS/Android) */
+        button, a, .btn, .pill-btn, .theme-toggle, .social-icon {
+            touch-action: manipulation;
+        }
+
+        @media (hover: none) {
+            .card:hover {
+                transform: none;
+            }
+            .card:hover .card-media img {
+                transform: none;
+            }
+            .btn:hover, .pill-btn:hover, .toggle-recipe-btn:hover {
+                transform: none;
+            }
+        }
+
+        /* Fallback for browsers/OS modes without backdrop-filter support */
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+            :root {
+                --glass-bg: rgba(255, 255, 255, 0.94);
+                --glass-bg-strong: rgba(255, 255, 255, 0.98);
+                --glass-bg-subtle: rgba(247, 242, 234, 0.96);
+            }
+            [data-theme="dark"] {
+                --glass-bg: rgba(34, 29, 25, 0.94);
+                --glass-bg-strong: rgba(38, 32, 28, 0.98);
+                --glass-bg-subtle: rgba(48, 41, 36, 0.96);
+            }
+            .pill-btn, .card-badge {
+                background: var(--glass-bg-strong) !important;
+            }
+        }
+
+        /* Large Desktop / Ultrawide Screens */
+        @media (min-width: 1440px) {
+            .nav-inner, .hero, .section-header, .container, .site-footer {
+                max-width: 1320px;
+            }
+            .container {
+                grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+                gap: 32px;
+            }
+        }
+
+        /* Tablets & Small Laptops (iPad, Surface, split-screen PC) */
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 22px;
+            }
+            #admin-section {
+                margin-inline: 20px;
+            }
+        }
+
+        /* Standard Smartphones (iOS & Android) */
         @media (max-width: 640px) {
             .nav-links { display: none; }
-            .hero { padding: 36px 16px 24px; }
+            .nav-inner {
+                padding-inline-start: max(16px, env(safe-area-inset-left, 0px));
+                padding-inline-end: max(16px, env(safe-area-inset-right, 0px));
+            }
+            .brand-name { font-size: 1.08rem; }
+            .brand-mark { width: 34px; height: 34px; font-size: 0.95rem; }
+            .nav-badge { font-size: 0.76rem; padding: 4px 10px; }
+            .hero { padding: 32px 16px 22px; }
+            .hero p { font-size: 0.96rem; margin-bottom: 24px; }
+            .search-box { padding: 4px 16px; }
+            .category-pills {
+                flex-wrap: nowrap;
+                justify-content: flex-start;
+                overflow-x: auto;
+                padding-bottom: 6px;
+                margin-inline: -16px;
+                padding-inline: 16px;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+            .category-pills::-webkit-scrollbar {
+                display: none;
+            }
+            .pill-btn {
+                flex: 0 0 auto;
+                white-space: nowrap;
+            }
             .form-grid { grid-template-columns: 1fr; }
-            .container, .section-header, .site-footer { padding-inline: 16px; }
+            #admin-section {
+                margin-inline: 16px;
+                padding: 20px 16px;
+            }
+            .container {
+                grid-template-columns: 1fr;
+                padding-inline: 16px;
+                gap: 20px;
+            }
+            .section-header, .site-footer { padding-inline: 16px; }
+            .card-media { height: 200px; }
             .social-footer { padding: 7px 14px; gap: 10px; }
-            .social-icon { width: 38px; height: 38px; font-size: 1.15rem; }
-            .btn { font-size: 0.78rem; padding: 9px 8px; }
+            .social-icon { width: 40px; height: 40px; font-size: 1.15rem; }
+            .btn { font-size: 0.82rem; padding: 10px 8px; min-height: 42px; }
+            .site-footer {
+                justify-content: center;
+                text-align: center;
+            }
+        }
+
+        /* Compact Screens (iPhone SE, Galaxy Fold cover, <= 380px) */
+        @media (max-width: 380px) {
+            .brand-name { font-size: 0.98rem; }
+            .nav-badge { display: none; }
+            .hero h1 { font-size: 1.65rem; }
+            .card-actions {
+                flex-wrap: wrap;
+            }
+            .card-actions .btn {
+                flex: 1 1 calc(50% - 4px);
+            }
+            .card-actions .btn:last-child {
+                flex: 1 1 100%;
+            }
         }
     </style>
 </head>
@@ -1232,9 +1383,10 @@
     }
 
     function toggleRecipeText(btn) {
-        const cardBody = btn.closest('.card-body');
-        const descWrap = cardBody.querySelector('.recipe-desc-wrap');
+        const card = btn.closest('.card');
+        const descWrap = card.querySelector('.recipe-desc-wrap');
         const isCollapsed = descWrap.classList.toggle('collapsed');
+        card.classList.toggle('is-expanded', !isCollapsed);
         btn.setAttribute('aria-expanded', String(!isCollapsed));
         btn.innerHTML = isCollapsed
             ? '<span>عرض الوصفة كاملة</span> <i class="fas fa-chevron-down"></i>'
@@ -1247,7 +1399,19 @@
 
         const textToCopy = `${r.title}\n\nالمقادير وطريقة التحضير:\n${r.description || ''}`;
         try {
-            await navigator.clipboard.writeText(textToCopy);
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(textToCopy);
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = textToCopy;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+            }
             showToast("تم نسخ الوصفة بنجاح! ✅");
         } catch (e) {
             alert("تعذر نسخ الوصفة، يرجى المحاولة مرة أخرى.");
